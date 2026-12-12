@@ -653,6 +653,7 @@ function typeMessage() {
     } else {
       cursor.remove();
       $("signature").style.opacity = 1;
+      setTimeout(() => playTrack("galerie"), 1500);   // fin de la lettre : la musique de la galerie prend le relais
       mediaReady.then(() => {
         $("toGallery").style.display = galleryItems.length ? "inline-block" : "none";
         setTimeout(() => $("actions").classList.add("show"), 600);
