@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Joyeux anniversaire ❤️</title>
+<meta name="claude:search" content="Une carte d'anniversaire interactive sur un ciel étoilé. On ouvre un cadeau, on souffle les bougies d'un gâteau, puis un message s'écrit et une galerie de photos et vidéos défile en carrousel. Rose et violet nocturne, confettis et cœurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<script src="confetti.js"></script>
+<script>if (!window.confetti) document.write('<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"><\/script>');</script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    min-height: 100svh;
+    background: radial-gradient(ellipse at 50% 30%, #3a1f5c 0%, #1a0d33 55%, #07030f 100%);
+    color: #fff;
+    font-family: 'Quicksand', sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+  .screen {
+    position: fixed; inset: 0; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px;
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .hidden { opacity: 0; pointer-events: none; transform: scale(.96); }
+
+  h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.3rem, 9vw, 4.2rem);
+    margin: 0 0 10px;
+    color: #ffd6e8;
+    text-shadow: 0 0 18px rgba(255, 120, 180, .7), 0 0 40px rgba(255, 120, 180, .35);
+  }
+  .sub { opacity: .85; font-size: clamp(1rem, 4vw, 1.2rem); margin: 0; }
+
+  /* ---------- Écran d'accueil ---------- */
+  .gift {
+    font-size: 5.5rem; background: none; border: none; cursor: pointer;
+    margin: 30px 0 10px; animation: bounce 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 25px rgba(255, 150, 200, .6));
+  }
+  .tap { font-size: .95rem; letter-spacing: 2px; text-transform: uppercase; opacity: .7; animation: pulse 2s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+  @keyframes pulse { 0%,100% { opacity: .4; } 50% { opacity: .9; } }
+
+  /* ---------- Gâteau ---------- */
+  .cake { position: relative; width: min(300px, 78vw); margin-top: 90px; }
+  .tier { position: relative; margin: 0 auto; border-radius: 14px 14px 6px 6px; }
+  .tier::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 22px;
+    background: radial-gradient(circle at 11px 0, #fff 11px, transparent 12px) repeat-x;
+    background-size: 22px 22px; border-radius: 14px 14px 0 0;
+  }
+  .t1 { width: 68%; height: 62px; background: linear-gradient(#ffb8d2, #ff7eab); }
+  .t2 {
+    width: 100%; height: 92px; background: linear-gradient(#fff3f8, #f6c3d8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .t2 .age {
+    font-family: 'Dancing Script', cursive; font-size: 2.6rem; color: #d81b60;
+    margin-top: 14px; text-shadow: 0 1px 0 #fff;
+  }
+  .plate { width: 118%; margin-left: -9%; height: 16px; background: linear-gradient(#f2f2f2, #bdbdbd); border-radius: 50%; }
+  .sprinkle { position: absolute; width: 4px; height: 10px; border-radius: 2px; }
+
+  .candles {
+    position: absolute; bottom: 100%; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 14px; margin-bottom: -4px;
+  }
+  .candle {
+    position: relative; width: 12px; height: 52px; cursor: pointer;
+    background: repeating-linear-gradient(45deg, #fff 0 6px, #ff8fb8 6px 12px);
+    border-radius: 3px;
+  }
+  .candle::after {
+    content: ""; position: absolute; left: 50%; top: -7px; width: 2px; height: 8px;
+    background: #333; transform: translateX(-50%);
+  }
+  .flame {
+    position: absolute; left: 50%; bottom: calc(100% + 4px);
+    width: 16px; height: 28px; margin-left: -8px;
+    background: radial-gradient(ellipse at 50% 75%, #fff 0 18%, #ffe066 32%, #ff9a00 58%, rgba(255,80,0,0) 72%);
+    border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+    transform-origin: 50% 100%;
+    animation: flicker .12s infinite alternate;
+    filter: drop-shadow(0 0 10px rgba(255, 190, 60, .9));
+  }
+  .glow {
+    position: absolute; left: 50%; bottom: calc(100% + 8px); width: 70px; height: 70px; margin-left: -35px;
+    background: radial-gradient(circle, rgba(255, 200, 80, .35), transparent 65%);
+    pointer-events: none;
+  }
+  .candle.out .flame, .candle.out .glow { display: none; }
+  @keyframes flicker {
+    from { transform: scale(1, 1) rotate(-3deg); }
+    to   { transform: scale(1.06, .93) rotate(3deg); }
+  }
+  .smoke {
+    position: absolute; left: 50%; bottom: 100%; width: 8px; height: 8px; margin-left: -4px;
+    background: rgba(210, 210, 210, .7); border-radius: 50%;
+    animation: smoke 1.6s ease-out forwards; pointer-events: none;
+  }
+  @keyframes smoke { to { transform: translate(var(--dx, 6px), -80px) scale(4); opacity: 0; } }
+  .cake.wind .flame { animation: wind .08s infinite alternate; }
+  @keyframes wind { from { transform: skewX(-25deg) scale(.8, 1); } to { transform: skewX(-10deg) scale(.9, .9); } }
+
+  #hint { margin-top: 34px; min-height: 1.4em; font-size: clamp(1rem, 4vw, 1.15rem); opacity: .9; }
+  #meter { width: 160px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); margin: 12px auto 0; overflow: hidden; opacity: 0; transition: opacity .5s; }
+  #meter div { height: 100%; width: 0; background: linear-gradient(90deg, #ffd6e8, #ff5d9e); transition: width .08s; }
+
+  /* ---------- Message ---------- */
+  .photo {
+    width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+    border: 4px solid #ffd6e8; box-shadow: 0 0 30px rgba(255, 120, 180, .6); margin-bottom: 18px;
+  }
+  .letter {
+    max-width: 600px; width: 100%;
+    font-family: 'Dancing Script', cursive; font-size: clamp(1.3rem, 5vw, 1.9rem);
+    line-height: 1.45; white-space: pre-wrap; color: #fff0f6; min-height: 3em;
+    text-shadow: 0 0 12px rgba(255, 120, 180, .4);
+    max-height: 58svh; overflow-y: auto;
+  }
+  .cursor { display: inline-block; width: 2px; height: 1em; background: #ffd6e8; margin-left: 2px; vertical-align: -0.15em; animation: blink .8s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .signature { font-family: 'Dancing Script', cursive; font-size: clamp(1.5rem, 6vw, 2.2rem); color: #ff8fb8; margin-top: 14px; opacity: 0; transition: opacity 1.5s; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 22px; opacity: 0; pointer-events: none; transition: opacity 1.5s; }
+  .actions.show { opacity: 1; pointer-events: auto; }
+  .btn {
+    padding: 11px 22px; border-radius: 30px; border: 1px solid rgba(255,214,232,.5);
+    background: rgba(255,255,255,.07); color: #ffd6e8; font-family: inherit; font-size: 1rem; cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .btn.main { background: linear-gradient(135deg, #ff5d9e, #c2185b); border-color: transparent; color: #fff; font-weight: 600; box-shadow: 0 8px 25px rgba(255, 93, 158, .4); animation: pulseBtn 2s infinite; }
+  @keyframes pulseBtn { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .heart { position: fixed; bottom: -40px; z-index: 2; pointer-events: none; animation: rise linear forwards; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+
+  /* ---------- Galerie souvenirs ---------- */
+  #s-gallery { padding: 64px 0 28px; overflow: hidden; }
+  .g-bg {
+    position: absolute; inset: -60px; z-index: -1;
+    background-size: cover; background-position: center;
+    filter: blur(45px) brightness(.4) saturate(1.4);
+    transition: background-image 1s ease;
+  }
+  .g-title {
+    font-family: 'Dancing Script', cursive; font-size: clamp(1.9rem, 7vw, 2.8rem); margin: 0 0 6px;
+    color: #ffd6e8; text-shadow: 0 0 18px rgba(255, 120, 180, .6);
+  }
+  .track {
+    position: relative; width: 100%; display: flex; align-items: center;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    padding: 24px calc((100vw - min(76vw, 400px)) / 2);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .card {
+    position: relative; flex: 0 0 min(76vw, 400px); height: min(56svh, 580px);
+    scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #120a20;
+    transform: scale(.8) rotate(var(--rot, 0deg)); opacity: .4;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s, box-shadow .6s;
+    box-shadow: 0 15px 40px rgba(0,0,0,.45); cursor: pointer;
+  }
+  .card.active { transform: scale(1) rotate(0deg); opacity: 1; box-shadow: 0 25px 60px rgba(0,0,0,.6), 0 0 0 2px rgba(255,214,232,.35); z-index: 2; }
+  .card img, .card video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .card.active img { animation: kenburns 9s ease-out forwards; }
+  @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.14) translate(-2%, -1.5%); } }
+  .card .play {
+    position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 12px;
+    background: rgba(0,0,0,.45); font-size: .8rem; backdrop-filter: blur(4px);
+  }
+  .card .zoom {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    padding: 4px 12px; border-radius: 12px; background: rgba(0,0,0,.4); font-size: .75rem;
+    opacity: 0; transition: opacity .6s;
+  }
+  .card.active .zoom { opacity: .85; }
+  .caption { min-height: 1.5em; font-family: 'Dancing Script', cursive; font-size: clamp(1.3rem, 5vw, 1.7rem); color: #fff0f6; padding: 0 20px; transition: opacity .4s; }
+  .counter { margin-top: 6px; font-size: .85rem; letter-spacing: 2px; opacity: .6; }
+  .progress { width: min(60vw, 260px); height: 3px; border-radius: 2px; background: rgba(255,255,255,.15); margin: 10px auto 0; overflow: hidden; }
+  .progress div { height: 100%; width: 0; background: linear-gradient(90deg, #ffd6e8, #ff5d9e); }
+  .round {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,.12); color: #fff; font-size: 1.1rem; cursor: pointer;
+    backdrop-filter: blur(8px); z-index: 5;
+  }
+  #gBack { top: 14px; left: 14px; }
+  .arrow { top: 50%; width: 52px; height: 52px; font-size: 1.8rem; display: none; }
+  #prev { left: 3vw; } #next { right: 3vw; }
+  @media (hover: hover) and (min-width: 700px) { .arrow { display: block; } }
+
+  #ytbox, #ytbox iframe { position: fixed; left: -500px; bottom: 0; width: 200px; height: 200px; pointer-events: none; }
+  #ytPlay { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 15; display: none; animation: none; }
+  #sound { position: fixed; top: 14px; right: 14px; display: none; z-index: 6; }
+
+  #lightbox {
+    position: fixed; inset: 0; z-index: 20; background: rgba(5,2,12,.94);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    opacity: 0; pointer-events: none; transition: opacity .4s; padding: 16px;
+  }
+  #lightbox.open { opacity: 1; pointer-events: auto; }
+  #lightbox img, #lightbox video { max-width: 100%; max-height: 82svh; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #lightbox p { margin: 0; font-family: 'Dancing Script', cursive; font-size: 1.6rem; color: #ffd6e8; text-align: center; }
+  #lbClose { top: 14px; right: 14px; }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<button class="round" id="sound" aria-label="Couper le son">🔊</button>
+
+<!-- Écran 1 : accueil -->
+<section class="screen" id="s-intro">
+  <h1 id="intro-title">Pour toi…</h1>
+  <p class="sub">J'ai préparé une petite surprise ✨</p>
+  <button class="gift" id="open" aria-label="Ouvrir la surprise">🎁</button>
+  <div class="tap">Touche le cadeau</div>
+</section>
+
+<!-- Écran 2 : gâteau -->
+<section class="screen hidden" id="s-cake">
+  <h1 id="cake-title">Joyeux anniversaire !</h1>
+  <div class="cake" id="cake">
+    <div class="tier t1"><div class="candles" id="candles"></div></div>
+    <div class="tier t2"><span class="age" id="age"></span></div>
+    <div class="plate"></div>
+  </div>
+  <div id="hint">Fais un vœu… 🌠</div>
+  <div id="meter"><div></div></div>
+</section>
+
+<!-- Écran 3 : message -->
+<section class="screen hidden" id="s-msg">
+  <img class="photo" id="photo" alt="" style="display:none">
+  <div class="letter" id="letter"></div>
+  <div class="signature" id="signature"></div>
+  <div class="actions" id="actions">
+    <button class="btn main" id="toGallery" style="display:none">Nos souvenirs 📸</button>
+    <button class="btn" id="replay">Rallumer les bougies 🕯️</button>
+  </div>
+</section>
+
+<!-- Écran 4 : galerie -->
+<section class="screen hidden" id="s-gallery">
+  <div class="g-bg" id="gbg"></div>
+  <button class="round" id="gBack" aria-label="Retour">←</button>
+  <h2 class="g-title">Nos souvenirs ❤️</h2>
+  <div class="track" id="track"></div>
+  <div class="caption" id="caption"></div>
+  <div class="counter" id="counter"></div>
+  <div class="progress"><div id="bar"></div></div>
+  <button class="round arrow" id="prev" aria-label="Précédent">‹</button>
+  <button class="round arrow" id="next" aria-label="Suivant">›</button>
+</section>
+
+<div id="ytbox"></div>
+<button class="btn main" id="ytPlay">🎵 Touche pour lancer la musique</button>
+<div id="lightbox"><button class="round" id="lbClose" aria-label="Fermer">✕</button></div>
+
+<script>
+/* =========================================================
+   ✏️  À PERSONNALISER ICI
+   ========================================================= */
+const CONFIG = {
+  prenom: "mon amour ❤️",
+  age: 22,
+  bougies: 5,
+  photo: "",                    // optionnel : photo ronde au-dessus du message
+  signature: "Wilfried ❤️",
+  // Musiques : un fichier mp3 du dossier (prioritaire) OU une vidéo YouTube.
+  // Pour revenir à YouTube, enlève la ligne mp3. debut / fin en secondes = passage joué en boucle (fin: 0 = tout).
+  musiqueDebut:   { mp3: "musique-debut.mp3",   youtube: "S68eN3QqbEc", debut: 0, fin: 0 },   // pendant le message
+  musiqueGalerie: { mp3: "musique-galerie.mp3", youtube: "dNEnzdcnWzE", debut: 0, fin: 0 },   // dans la galerie
+
+  // Tes photos & vidéos, dans l'ordre d'affichage.
+  // Simple chemin, ou { src, legende } pour ajouter une petite phrase.
+  souvenirs: [
+    { src: "souvenirs/1.jpg", legende: "Toi et moi ❤️" },
+    "souvenirs/2.jpg",
+    "souvenirs/3.mp4",
+    { src: "souvenirs/4.jpg", legende: "Ma place préférée : près de toi" },
+    "souvenirs/5.mp4",
+    { src: "souvenirs/6.jpg", legende: "Nous, tout simplement" },
+    "souvenirs/7.jpg",
+    { src: "souvenirs/8.mp4", legende: "À tous nos moments… et à ceux qui viendront peut-être" },
+  ],
+
+  message:
+`Joyeux anniversaire mon amour ❤️
+
+Notre histoire n'a pas toujours été facile.
+Je t'ai déçue, je t'ai fait pleurer,
+plus souvent que je n'ose l'avouer.
+
+Tu aurais pu partir… tant de fois.
+Et pourtant, tu es encore là.
+
+On n'est parfaits ni l'un ni l'autre,
+on a chacun nos ombres, nos combats.
+Mais c'est ensemble qu'on apprend à les apprivoiser.
+
+Je ne sais pas encore où le chemin nous mène,
+et je ne veux pas te faire de promesses en l'air.
+Mais il y a une chose dont je suis sûr :
+tu comptes énormément pour moi.
+
+Quoi que l'avenir nous réserve,
+je te souhaite d'être heureuse,
+d'être aimée comme tu le mérites,
+et de ne plus pleurer que de joie.
+
+Merci d'être restée.
+Merci d'être toi.
+
+Joyeux anniversaire. ❤️`
+};
+/* ========================================================= */
+
+const qs = new URLSearchParams(location.search);
+if (qs.get("prenom")) CONFIG.prenom = qs.get("prenom");
+if (qs.get("age")) CONFIG.age = qs.get("age");
+
+const $ = id => document.getElementById(id);
+const boom = (...a) => { try { window.confetti && window.confetti(...a); } catch (e) {} };   // ne casse jamais la page
+$("intro-title").textContent = `Pour toi, ${CONFIG.prenom}…`;
+$("cake-title").textContent = `Joyeux anniversaire ${CONFIG.prenom}`;
+$("age").textContent = CONFIG.age;
+$("signature").textContent = "— " + CONFIG.signature;
+if (CONFIG.photo) { $("photo").src = CONFIG.photo; $("photo").style.display = "block"; }
+
+/* ---------- Ciel étoilé ---------- */
+const sc = $("stars"), sx = sc.getContext("2d");
+let stars = [];
+function resizeStars() {
+  sc.width = innerWidth * devicePixelRatio; sc.height = innerHeight * devicePixelRatio;
+  stars = Array.from({ length: Math.round(innerWidth * innerHeight / 5000) }, () => ({
+    x: Math.random() * sc.width, y: Math.random() * sc.height,
+    r: (Math.random() * 1.3 + .3) * devicePixelRatio, p: Math.random() * Math.PI * 2, s: Math.random() * .02 + .005
+  }));
+}
+function drawStars() {
+  sx.clearRect(0, 0, sc.width, sc.height);
+  for (const s of stars) {
+    s.p += s.s;
+    sx.globalAlpha = .35 + Math.sin(s.p) * .35 + .3;
+    sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, Math.PI * 2); sx.fillStyle = "#fff"; sx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+addEventListener("resize", resizeStars); resizeStars(); drawStars();
+
+/* ---------- Préchargement des souvenirs (les fichiers absents sont ignorés) ---------- */
+const isVideo = src => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src);
+let galleryItems = [];
+const mediaReady = Promise.all((CONFIG.souvenirs || []).map(s => {
+  const it = typeof s === "string" ? { src: s } : s;
+  return new Promise(res => {
+    let settled = false;
+    const fin = ok => { if (!settled) { settled = true; clearTimeout(timer); res(ok ? it : null); } };
+    const timer = setTimeout(() => fin(true), 8000);
+    let el;
+    if (isVideo(it.src)) {
+      el = document.createElement("video"); el.preload = "metadata"; el.muted = true;
+      el.onloadedmetadata = () => fin(true);
+    } else {
+      el = new Image(); el.onload = () => fin(true);
+    }
+    el.onerror = () => fin(false);
+    el.src = it.src;
+  });
+})).then(list => { galleryItems = list.filter(Boolean); });
+
+/* ---------- Musiques YouTube ---------- */
+const TARGET = 70;                       // volume du message (0-100)
+const TARGET_GALERIE = 100;              // la galerie plus fort
+const TRACKS = { debut: CONFIG.musiqueDebut, galerie: CONFIG.musiqueGalerie };
+const players = {};
+let currentTrack = null, musicOn = true;
+
+// Lecteur mp3 avec la même interface que le lecteur YouTube
+function mp3Player(tr) {
+  const a = new Audio(tr.mp3); a.preload = "auto"; a.loop = !tr.fin;
+  if (tr.debut) a.addEventListener("loadedmetadata", () => { a.currentTime = tr.debut; }, { once: true });
+  return {
+    playVideo: () => { a.play().catch(() => {}); }, pauseVideo: () => a.pause(),
+    setVolume: v => { a.volume = Math.max(0, Math.min(1, v / 100)); }, getVolume: () => a.volume * 100,
+    mute: () => { a.muted = true; }, unMute: () => { a.muted = false; },
+    getPlayerState: () => (a.paused ? 2 : 1), seekTo: t => { a.currentTime = t; }, getCurrentTime: () => a.currentTime
+  };
+}
+let needYT = false;
+for (const [name, tr] of Object.entries(TRACKS)) {
+  if (tr && tr.mp3) players[name] = { yt: mp3Player(tr), ready: true, tr, vol: 0, fade: null, looping: false };
+  else if (tr && tr.youtube) needYT = true;
+}
+window.onYouTubeIframeAPIReady = () => {
+  for (const [name, tr] of Object.entries(TRACKS)) {
+    if (!tr || tr.mp3 || !tr.youtube) continue;
+    const box = document.createElement("div"); box.id = "yt-" + name; $("ytbox").appendChild(box);
+    const pl = { yt: null, ready: false, tr, vol: 0, fade: null, looping: false };
+    pl.yt = new YT.Player(box.id, {
+      videoId: tr.youtube, width: 200, height: 200,
+      playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0, start: tr.debut || 0 },
+      events: {
+        onReady: () => { pl.ready = true; },
+        onStateChange: e => { if (e.data === 0) { pl.yt.seekTo(tr.debut || 0, true); pl.yt.playVideo(); } }
+      }
+    });
+    players[name] = pl;
+  }
+};
+if (needYT) { const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag); }
+
+function fadePl(pl, target, ms, done) {
+  clearInterval(pl.fade);
+  const start = pl.vol, steps = 25; let n = 0;
+  pl.fade = setInterval(() => {
+    n++; pl.vol = Math.round(start + (target - start) * n / steps);
+    try { pl.yt.setVolume(pl.vol); } catch (e) {}
+    if (n >= steps) { clearInterval(pl.fade); if (done) done(); }
+  }, ms / steps);
+}
+
+// Ne joue que "l'essentiel" : entre debut et fin, avec un fondu à chaque boucle
+setInterval(() => {
+  for (const pl of Object.values(players)) {
+    if (!pl.ready || !pl.tr.fin || pl.looping) continue;
+    try {
+      if (pl.yt.getPlayerState() === 1 && pl.yt.getCurrentTime() >= pl.tr.fin - 2) {
+        pl.looping = true;
+        fadePl(pl, 0, 1800, () => {
+          pl.yt.seekTo(pl.tr.debut || 0, true); pl.looping = false;
+          if (pl === players[currentTrack] && musicOn) fadePl(pl, currentTrack === "galerie" ? TARGET_GALERIE : TARGET, 1500);
+        });
+      }
+    } catch (e) {}
+  }
+}, 300);
+
+function playTrack(name) {
+  if (currentTrack && currentTrack !== name && players[currentTrack]) {   // fondu croisé
+    const old = players[currentTrack];
+    fadePl(old, 0, 1800, () => { try { old.yt.pauseVideo(); } catch (e) {} });
+  }
+  currentTrack = name;
+  const pl = players[name];
+  if (!pl || !pl.ready || !musicOn) return;
+  $("sound").style.display = "block";
+  if (pl.yt.getPlayerState() !== 1) { pl.yt.unMute(); pl.vol = 0; pl.yt.setVolume(0); pl.yt.playVideo(); }
+  fadePl(pl, name === "galerie" ? TARGET_GALERIE : TARGET, 2500);
+  setTimeout(() => {   // si le navigateur bloque la lecture : bouton pour lancer la musique
+    const st = pl.yt.getPlayerState();
+    if (musicOn && currentTrack === name && st !== 1 && st !== 3) $("ytPlay").style.display = "block";
+  }, 3000);
+}
+function unlockMusic() {   // appelé pendant le clic sur le cadeau : autorise la lecture plus tard (iPhone)
+  for (const pl of Object.values(players)) {
+    if (!pl.ready) continue;
+    try {
+      pl.yt.mute(); pl.yt.playVideo();
+      setTimeout(() => {
+        if (players[currentTrack] !== pl) { pl.yt.pauseVideo(); pl.yt.seekTo(pl.tr.debut || 0, true); }
+        pl.yt.unMute(); pl.yt.setVolume(pl.vol);
+      }, 700);
+    } catch (e) {}
+  }
+}
+function startMusic() { playTrack("debut"); }
+function bgPlaying() { const pl = players[currentTrack]; return !!(pl && pl.ready && pl.yt.getPlayerState() === 1); }
+function bgVolume(v, ms) {
+  const pl = players[currentTrack]; if (!pl || !pl.ready) return;
+  if (v === 0) fadePl(pl, 0, ms, () => pl.yt.pauseVideo());
+  else fadePl(pl, v >= .8 ? (currentTrack === "galerie" ? TARGET_GALERIE : TARGET) : Math.round(v * 100), ms);
+}
+$("ytPlay").addEventListener("click", () => {
+  const pl = players[currentTrack || "debut"]; if (!pl || !pl.ready) return;
+  pl.yt.unMute(); pl.yt.playVideo(); fadePl(pl, currentTrack === "galerie" ? TARGET_GALERIE : TARGET, 800);
+  $("sound").style.display = "block"; $("ytPlay").style.display = "none";
+});
+$("sound").addEventListener("click", () => {
+  musicOn = !musicOn;
+  $("sound").textContent = musicOn ? "🔊" : "🔇";
+  if (musicOn) playTrack(currentTrack || "debut");
+  else { bgVolume(0, 400); $("ytPlay").style.display = "none"; }
+});
+
+/* ---------- Gâteau ---------- */
+const sprColors = ["#ff5d9e", "#7ed6ff", "#ffe066", "#a0f0a0", "#c79bff"];
+document.querySelectorAll(".tier").forEach(t => {
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("span");
+    s.className = "sprinkle";
+    s.style.left = (8 + Math.random() * 84) + "%";
+    s.style.top = (35 + Math.random() * 50) + "%";
+    s.style.background = sprColors[i % sprColors.length];
+    s.style.transform = `rotate(${Math.random() * 180}deg)`;
+    t.appendChild(s);
+  }
+});
+
+let lit = 0;
+function buildCandles() {
+  const box = $("candles"); box.innerHTML = "";
+  for (let i = 0; i < CONFIG.bougies; i++) {
+    const c = document.createElement("div");
+    c.className = "candle";
+    c.innerHTML = '<div class="glow"></div><div class="flame"></div>';
+    c.style.height = (46 + Math.random() * 12) + "px";
+    c.addEventListener("click", () => blowOut(c));
+    c.addEventListener("touchstart", e => { e.preventDefault(); blowOut(c); }, { passive: false });
+    box.appendChild(c);
+  }
+  lit = CONFIG.bougies;
+}
+
+function blowOut(c) {
+  if (c.classList.contains("out")) return;
+  c.classList.add("out");
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement("div");
+    s.className = "smoke";
+    s.style.setProperty("--dx", (Math.random() * 30 - 15) + "px");
+    s.style.animationDelay = (i * .15) + "s";
+    c.appendChild(s);
+    setTimeout(() => s.remove(), 2200);
+  }
+  lit--;
+  if (lit === 0) celebrate();
+}
+
+/* ---------- Micro : détection du souffle ---------- */
+let audioCtx, stream, analyser, listening = false;
+
+async function startMic() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    listening = true;
+    $("hint").textContent = "Fais un vœu… puis souffle sur les bougies 🌬️";
+    $("meter").style.opacity = 1;
+    listen();
+  } catch (e) {
+    $("hint").textContent = "Fais un vœu… puis touche les bougies pour les souffler 🕯️";
+  }
+}
+
+function listen() {
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  const bins = Math.floor(data.length / 4);
+  let frames = 0, baseline = 0, strong = 0, lastOut = 0;
+
+  (function loop(t) {
+    if (!listening) return;
+    analyser.getByteFrequencyData(data);
+    let sum = 0; for (let i = 0; i < bins; i++) sum += data[i];
+    const vol = sum / bins;
+
+    if (frames < 45) {
+      baseline = Math.max(baseline, vol); frames++;
+    } else {
+      const threshold = Math.max(baseline * 1.5, baseline + 28, 55);
+      $("meter").firstChild.style.width = Math.min(100, vol / threshold * 100) + "%";
+      if (vol > threshold) strong++; else strong = Math.max(0, strong - 1);
+      $("cake").classList.toggle("wind", strong > 2);
+      if (strong > 4 && t - lastOut > 140) {
+        const next = [...document.querySelectorAll(".candle:not(.out)")];
+        if (next.length) blowOut(next[Math.floor(Math.random() * next.length)]);
+        lastOut = t;
+      }
+    }
+    requestAnimationFrame(loop);
+  })(performance.now());
+}
+
+function stopMic() {
+  listening = false;
+  $("cake").classList.remove("wind");
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+}
+
+/* ---------- Joyeux anniversaire (synthé) ---------- */
+function playSong() {
+  const N = { A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G4: 392, G5: 783.99 };
+  const song = [
+    ["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
+    ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+    ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],
+    ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]
+  ];
+  const beat = .38;
+  let t = audioCtx.currentTime + .1;
+  for (const [n, d] of song) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle"; o.frequency.value = N[n];
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(.22, t + .02);
+    g.gain.exponentialRampToValueAtTime(.001, t + d * beat * .95);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + d * beat);
+    t += d * beat;
+  }
+  return (t - audioCtx.currentTime) * 1000;
+}
+
+/* ---------- Célébration ---------- */
+let musicTimer;
+function celebrate() {
+  stopMic();
+  $("meter").style.opacity = 0;
+  $("hint").textContent = "🎉🎉🎉";
+  const songMs = playSong();
+  clearTimeout(musicTimer);
+  musicTimer = setTimeout(startMusic, songMs + 300);   // musique du début, après le "Joyeux anniversaire"
+
+  const end = Date.now() + 3500;
+  const colors = ["#ff5d9e", "#ffd6e8", "#ffe066", "#7ed6ff", "#c79bff"];
+  (function frame() {
+    boom({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: .7 }, colors });
+    boom({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: .7 }, colors });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+  boom({ particleCount: 160, spread: 100, origin: { y: .55 }, colors });
+
+  setTimeout(() => {
+    $("s-cake").classList.add("hidden");
+    $("s-msg").classList.remove("hidden");
+    typeMessage();
+    hearts(true);
+  }, 2600);
+}
+
+function typeMessage() {
+  const el = $("letter"), text = CONFIG.message;
+  el.innerHTML = ""; const cursor = document.createElement("span"); cursor.className = "cursor";
+  let i = 0; const node = document.createTextNode(""); el.append(node, cursor);
+  $("signature").style.opacity = 0; $("actions").classList.remove("show");
+  el.onclick = () => { if (i < text.length) { node.data = text; i = text.length; } };   // un tap = tout le texte d'un coup
+  (function step() {
+    if (i < text.length) {
+      const ch = text[i++]; node.data += ch;
+      el.scrollTop = el.scrollHeight;
+      setTimeout(step, ch === "\n" ? 380 : ".!?…".includes(ch) ? 260 : 45);
+    } else {
+      cursor.remove();
+      $("signature").style.opacity = 1;
+      mediaReady.then(() => {
+        $("toGallery").style.display = galleryItems.length ? "inline-block" : "none";
+        setTimeout(() => $("actions").classList.add("show"), 600);
+      });
+    }
+  })();
+}
+
+let heartTimer;
+function hearts(on) {
+  clearInterval(heartTimer);
+  if (!on) return;
+  heartTimer = setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = ["❤️", "💖", "💕", "✨", "💗"][Math.floor(Math.random() * 5)];
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = (14 + Math.random() * 22) + "px";
+    h.style.animationDuration = (6 + Math.random() * 5) + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 11000);
+  }, 450);
+}
+
+/* ---------- Galerie ---------- */
+let cards = [], current = 0, galleryBuilt = false;
+let autoTimer, idleTimer, userPaused = false, lightboxOpen = false, scrollRaf;
+const PHOTO_MS = 4500;
+
+function buildGallery() {
+  const track = $("track");
+  galleryItems.forEach((it, i) => {
+    const c = document.createElement("div");
+    c.className = "card";
+    c.style.setProperty("--rot", (i % 2 ? 3 : -3) + "deg");
+    let m;
+    if (isVideo(it.src)) {
+      m = document.createElement("video");
+      m.src = it.src; m.muted = true; m.playsInline = true; m.setAttribute("playsinline", "");
+      m.preload = "metadata";
+      m.addEventListener("ended", () => { if (cards[current] === c && !userPaused) go(current + 1); });
+      c.insertAdjacentHTML("beforeend", '<span class="play">▶ vidéo</span>');
+    } else {
+      m = document.createElement("img");
+      m.src = it.src; m.alt = ""; m.decoding = "async";
+    }
+    c.prepend(m);
+    c.insertAdjacentHTML("beforeend", '<span class="zoom">touche pour agrandir</span>');
+    c.addEventListener("click", () => { if (i === current) openLightbox(it); else { pauseAuto(); go(i); } });
+    track.appendChild(c);
+    cards.push(c);
+  });
+  track.addEventListener("scroll", onScroll, { passive: true });
+  ["touchstart", "pointerdown", "wheel"].forEach(ev => track.addEventListener(ev, pauseAuto, { passive: true }));
+  galleryBuilt = true;
+}
+
+function onScroll() {
+  cancelAnimationFrame(scrollRaf);
+  scrollRaf = requestAnimationFrame(() => {
+    const t = $("track"), mid = t.scrollLeft + t.clientWidth / 2;
+    let best = 0, bd = Infinity;
+    cards.forEach((c, i) => {
+      const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      if (d < bd) { bd = d; best = i; }
+    });
+    setActive(best);
+  });
+}
+
+function setActive(i) {
+  if (i === current && cards[i].classList.contains("active")) return;
+  const prev = cards[current];
+  if (prev) { prev.classList.remove("active"); const v = prev.querySelector("video"); if (v) v.pause(); }
+  current = i;
+  const c = cards[i], it = galleryItems[i];
+  c.classList.add("active");
+  if (!isVideo(it.src)) $("gbg").style.backgroundImage = `url("${it.src}")`;
+  const v = c.querySelector("video");
+  if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+  $("caption").textContent = it.legende || "";
+  $("counter").textContent = `${i + 1} / ${cards.length}`;
+  scheduleAuto();
+}
+
+function go(i) {
+  const n = cards.length; i = ((i % n) + n) % n;
+  const t = $("track"), c = cards[i];
+  t.scrollTo({ left: c.offsetLeft - (t.clientWidth - c.offsetWidth) / 2, behavior: "smooth" });
+}
+
+function animateBar(ms) {
+  const bar = $("bar");
+  bar.style.transition = "none"; bar.style.width = "0";
+  if (!ms) return;
+  bar.offsetWidth;
+  bar.style.transition = `width ${ms}ms linear`; bar.style.width = "100%";
+}
+
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (userPaused || lightboxOpen || $("s-gallery").classList.contains("hidden")) { animateBar(0); return; }
+  const v = cards[current].querySelector("video");
+  if (v) {
+    const ms = isFinite(v.duration) && v.duration ? v.duration * 1000 : 0;
+    animateBar(ms);
+    autoTimer = setTimeout(() => go(current + 1), (ms || 30000) + 800);   // sécurité si "ended" ne vient pas
+  } else {
+    animateBar(PHOTO_MS);
+    autoTimer = setTimeout(() => go(current + 1), PHOTO_MS);
+  }
+}
+
+function pauseAuto() {
+  userPaused = true;
+  clearTimeout(autoTimer); clearTimeout(idleTimer); animateBar(0);
+  idleTimer = setTimeout(() => { userPaused = false; scheduleAuto(); }, 7000);   // reprend seul après 7 s
+}
+
+function openLightbox(it) {
+  lightboxOpen = true; clearTimeout(autoTimer); animateBar(0);
+  const lb = $("lightbox");
+  lb.querySelectorAll("img,video,p").forEach(e => e.remove());
+  const cv = cards[current].querySelector("video"); if (cv) cv.pause();
+  let el;
+  if (isVideo(it.src)) {
+    el = document.createElement("video");
+    el.src = it.src; el.controls = true; el.autoplay = true; el.playsInline = true; el.setAttribute("playsinline", "");
+    el.addEventListener("click", e => e.stopPropagation());
+    if (bgPlaying()) bgVolume(.12, 600);      // baisse la musique pendant la vidéo avec le son
+  } else {
+    el = document.createElement("img"); el.src = it.src;
+  }
+  lb.appendChild(el);
+  if (it.legende) { const p = document.createElement("p"); p.textContent = it.legende; lb.appendChild(p); }
+  lb.classList.add("open");
+}
+function closeLightbox() {
+  const lb = $("lightbox"), v = lb.querySelector("video");
+  if (v) { v.pause(); if (musicOn && bgPlaying()) bgVolume(.85, 800); }
+  lb.classList.remove("open");
+  setTimeout(() => lb.querySelectorAll("img,video,p").forEach(e => e.remove()), 400);
+  lightboxOpen = false;
+  const cv = cards[current].querySelector("video"); if (cv) cv.play().catch(() => {});
+  scheduleAuto();
+}
+$("lightbox").addEventListener("click", closeLightbox);
+$("lbClose").addEventListener("click", e => { e.stopPropagation(); closeLightbox(); });
+
+$("prev").addEventListener("click", () => { pauseAuto(); go(current - 1); });
+$("next").addEventListener("click", () => { pauseAuto(); go(current + 1); });
+addEventListener("keydown", e => {
+  if ($("s-gallery").classList.contains("hidden")) return;
+  if (e.key === "ArrowLeft") { pauseAuto(); go(current - 1); }
+  if (e.key === "ArrowRight") { pauseAuto(); go(current + 1); }
+  if (e.key === "Escape" && lightboxOpen) closeLightbox();
+});
+
+$("toGallery").addEventListener("click", () => {
+  if (!galleryBuilt) buildGallery();
+  hearts(false);
+  playTrack("galerie");
+  $("s-msg").classList.add("hidden");
+  $("s-gallery").classList.remove("hidden");
+  userPaused = false;
+  requestAnimationFrame(() => {
+    if (!cards[current].classList.contains("active")) { go(0); setActive(0); }
+    else { const v = cards[current].querySelector("video"); if (v) v.play().catch(() => {}); scheduleAuto(); }
+  });
+});
+
+$("gBack").addEventListener("click", () => {
+  clearTimeout(autoTimer); clearTimeout(idleTimer); animateBar(0);
+  const v = cards[current] && cards[current].querySelector("video"); if (v) v.pause();
+  $("s-gallery").classList.add("hidden");
+  $("s-msg").classList.remove("hidden");
+  hearts(true);
+});
+
+/* ---------- Navigation ---------- */
+$("open").addEventListener("click", async () => {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  await audioCtx.resume();
+  unlockMusic();
+  boom({ particleCount: 60, spread: 70, origin: { y: .6 }, colors: ["#ffd6e8", "#ff5d9e", "#ffe066"] });
+  buildCandles();
+  $("s-intro").classList.add("hidden");
+  $("s-cake").classList.remove("hidden");
+  startMic();
+});
+
+$("replay").addEventListener("click", () => {
+  hearts(false);
+  clearTimeout(musicTimer);
+  if (bgPlaying()) bgVolume(0, 800);
+  buildCandles();
+  $("s-msg").classList.add("hidden");
+  $("s-cake").classList.remove("hidden");
+  $("hint").textContent = "Fais un nouveau vœu… 🌠";
+  startMic();
+});
+</script>
+</body>
+</html>
