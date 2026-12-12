@@ -616,9 +616,11 @@ function celebrate() {
   stopMic();
   $("meter").style.opacity = 0;
   $("hint").textContent = "🎉🎉🎉";
-  const songMs = playSong();
+  // "Joyeux anniversaire" (musique-debut.mp3) dès que les bougies sont éteintes ;
+  // si le navigateur bloque le mp3, on joue la version synthé à la place
   clearTimeout(musicTimer);
-  musicTimer = setTimeout(startMusic, songMs + 300);   // musique du début, après le "Joyeux anniversaire"
+  startMusic();
+  musicTimer = setTimeout(() => { if (!bgPlaying()) playSong(); }, 1200);
 
   const end = Date.now() + 3500;
   const colors = ["#ff5d9e", "#ffd6e8", "#ffe066", "#7ed6ff", "#c79bff"];
